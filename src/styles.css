@@ -1,0 +1,344 @@
+@import url('/assets/fonts/fonts.css');
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-page: #0c1210;
+  --surface: #141c18;
+  --border: rgba(255, 255, 255, 0.08);
+  --text-main: #f3f7f4;
+  --text-muted: #9eb0a5;
+  --tech-green: #65bb36;
+  --gold: #f6c92e;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.render-mode {
+  background: #ffffff;
+  overflow: hidden;
+  width: 1222px;
+  height: 100px;
+}
+
+/* === EXACT 1222 x 100 CORPORATE SIGNATURE CONTAINER === */
+.sig-banner {
+  position: relative;
+  width: 1222px;
+  height: 100px;
+  overflow: hidden;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.sig-frame-svg {
+  position: absolute;
+  inset: 0;
+  width: 1222px;
+  height: 100px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sig-footer-svg {
+  position: absolute;
+  inset: 0;
+  width: 1222px;
+  height: 100px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.sig-webgl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1222px;
+  height: 100px;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+
+.sig-brand-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 152px;
+  height: 86px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px 2px 12px;
+}
+
+.sig-tech-logo {
+  width: 122px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 1px 4px rgba(101, 187, 54, 0.25));
+}
+
+.sig-brand-sparkle {
+  position: absolute;
+  top: 9px;
+  right: 20px;
+  font-size: 9px;
+  color: #65bb36;
+  line-height: 1;
+}
+
+.sig-greeting-box {
+  position: absolute;
+  left: 168px;
+  top: 4px;
+  width: 230px;
+  height: 78px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  text-align: center;
+}
+
+.sig-script {
+  font-family: 'Great Vibes', cursive;
+  font-size: 25px;
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.85);
+}
+
+.sig-sub {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+
+.sig-pill-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.sig-year-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 2px 11px;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+.sig-spark {
+  font-size: 9px;
+  line-height: 1;
+  display: inline-block;
+}
+
+.sig-footer-tag {
+  position: absolute;
+  right: 16px;
+  bottom: 2px;
+  height: 13px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.ft-sep {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.ft-sub {
+  color: rgba(248, 250, 252, 0.92);
+}
+
+/* === STUDIO SHOWCASE PAGE === */
+.studio-shell {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+.studio-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.studio-title-group h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.studio-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(101, 187, 54, 0.16);
+  color: #86efac;
+  border: 1px solid rgba(101, 187, 54, 0.35);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.studio-title-group p {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.studio-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  background: #1d2722;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:hover {
+  background: #26352e;
+  border-color: rgba(101, 187, 54, 0.5);
+}
+
+.btn.active {
+  background: rgba(101, 187, 54, 0.22);
+  border-color: var(--tech-green);
+  color: #d9f99d;
+}
+
+.scrub-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: #141c18;
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.scrub-wrap input[type='range'] {
+  accent-color: var(--tech-green);
+  width: 120px;
+}
+
+.proposals-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.proposal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px 22px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.proposal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.proposal-meta h2 {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.proposal-meta span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.email-sim {
+  border-radius: 10px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  transition: background 0.2s, color 0.2s;
+}
+
+.email-sim.light-email {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+}
+
+.email-sim.dark-email {
+  background: #0f1419;
+  color: #e2e8f0;
+  border: 1px solid #22303c;
+}
+
+.email-signoff {
+  font-size: 12.5px;
+  margin-bottom: 12px;
+  opacity: 0.85;
+  line-height: 1.5;
+}
+
+.banner-stage-wrap {
+  display: inline-block;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.12);
+}
