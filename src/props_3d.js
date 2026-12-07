@@ -1,8 +1,27 @@
 import * as THREE from 'three';
 import { TAU, clamp, loopWave } from './math_ik.js';
 
+function createGlowTexture(innerRgba = 'rgba(255, 250, 220, 1)', midRgba = 'rgba(134, 239, 172, 0.35)') {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  g.addColorStop(0, innerRgba);
+  g.addColorStop(0.35, midRgba);
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const WARM_GLOW_TEX = createGlowTexture('rgba(255, 252, 225, 0.95)', 'rgba(254, 240, 138, 0.35)');
+const EMERALD_GLOW_TEX = createGlowTexture('rgba(220, 255, 225, 0.95)', 'rgba(101, 187, 54, 0.40)');
+
 export function createGiftBox({
-  boxColor = 0xc81624,
+  boxColor = 0x166534,
   ribbonColor = 0xf8fafc,
   size = 0.65,
 } = {}) {
@@ -10,17 +29,17 @@ export function createGiftBox({
 
   const matBox = new THREE.MeshPhysicalMaterial({
     color: boxColor,
-    roughness: 0.30,
-    metalness: 0.05,
-    clearcoat: 0.45,
-    clearcoatRoughness: 0.2,
+    roughness: 0.28,
+    metalness: 0.06,
+    clearcoat: 0.5,
+    clearcoatRoughness: 0.18,
   });
 
   const matRibbon = new THREE.MeshPhysicalMaterial({
     color: ribbonColor,
     roughness: 0.22,
-    metalness: 0.35,
-    clearcoat: 0.5,
+    metalness: 0.38,
+    clearcoat: 0.6,
   });
 
   const box = new THREE.Mesh(new THREE.BoxGeometry(size, size * 0.84, size), matBox);
@@ -38,14 +57,14 @@ export function createGiftBox({
   g.add(lid);
 
   const rib1 = new THREE.Mesh(
-    new THREE.BoxGeometry(size * 1.09, size * 0.92, size * 0.16),
+    new THREE.BoxGeometry(size * 1.09, size * 0.92, size * 0.15),
     matRibbon
   );
   rib1.position.y = size * 0.46;
   g.add(rib1);
 
   const rib2 = new THREE.Mesh(
-    new THREE.BoxGeometry(size * 0.16, size * 0.92, size * 1.09),
+    new THREE.BoxGeometry(size * 0.15, size * 0.92, size * 1.09),
     matRibbon
   );
   rib2.position.y = size * 0.46;
@@ -55,7 +74,7 @@ export function createGiftBox({
   bowGroup.position.y = size * 0.92;
   for (let i = 0; i < 4; i++) {
     const loop = new THREE.Mesh(
-      new THREE.TorusGeometry(size * 0.13, size * 0.036, 10, 18),
+      new THREE.TorusGeometry(size * 0.125, size * 0.034, 10, 18),
       matRibbon
     );
     const angle = (i / 4) * TAU + Math.PI / 4;
@@ -64,18 +83,18 @@ export function createGiftBox({
     loop.position.set(Math.cos(angle) * size * 0.10, 0.04, Math.sin(angle) * size * 0.10);
     bowGroup.add(loop);
   }
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(size * 0.075, 10, 10), matRibbon);
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(size * 0.072, 10, 10), matRibbon);
   bowGroup.add(knot);
   g.add(bowGroup);
 
   return g;
 }
 
-export function createStarMesh(radius = 0.34, color = 0xfff3c4, emissive = 0xfde68a) {
+export function createStarMesh(radius = 0.34, color = 0xfff8dc, emissive = 0xfef08a) {
   const shape = new THREE.Shape();
   const points = 5;
   const outer = radius;
-  const inner = radius * 0.44;
+  const inner = radius * 0.43;
   for (let i = 0; i < points * 2; i++) {
     const r = i % 2 === 0 ? outer : inner;
     const a = (i * Math.PI) / points + Math.PI / 2;
@@ -87,10 +106,10 @@ export function createStarMesh(radius = 0.34, color = 0xfff3c4, emissive = 0xfde
   shape.closePath();
 
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: radius * 0.28,
+    depth: radius * 0.24,
     bevelEnabled: true,
-    bevelThickness: radius * 0.09,
-    bevelSize: radius * 0.07,
+    bevelThickness: radius * 0.08,
+    bevelSize: radius * 0.06,
     bevelSegments: 3,
   });
   geo.center();
@@ -98,10 +117,10 @@ export function createStarMesh(radius = 0.34, color = 0xfff3c4, emissive = 0xfde
   const mat = new THREE.MeshPhysicalMaterial({
     color,
     emissive: new THREE.Color(emissive),
-    emissiveIntensity: 0.72,
+    emissiveIntensity: 0.78,
     roughness: 0.16,
-    metalness: 0.72,
-    clearcoat: 0.8,
+    metalness: 0.65,
+    clearcoat: 0.85,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
@@ -109,175 +128,166 @@ export function createStarMesh(radius = 0.34, color = 0xfff3c4, emissive = 0xfde
 }
 
 /**
- * Builds an organic scalloped pine-bough cone tier (wavy branch lobes + soft flared lip)
- * so the Christmas tree looks sculpted and lush instead of flat cones!
+ * Smooth bell-flared Pixar/Blender Nordic Spruce bough tier via LatheGeometry.
+ * Zero jagged stripes, zero blocky seams — clean, plush, designer-grade silhouette!
  */
-function createScallopedBoughGeo(radius, height, lobes = 10, radialSegs = 40, heightSegs = 6) {
-  const geo = new THREE.ConeGeometry(radius, height, radialSegs, heightSegs, false);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const z = pos.getZ(i);
-    const r = Math.hypot(x, z);
-    if (r > 0.02) {
-      const u = (height * 0.5 - y) / height; // 0 at apex, 1 at base skirt
-      const theta = Math.atan2(z, x);
-      const lobeWave = 1 + 0.13 * Math.sin(theta * lobes) * Math.pow(u, 0.8);
-      const flare = 1 + 0.08 * u * u;
-      const droop = -0.14 * Math.pow(u, 2.0) * (0.65 + 0.35 * Math.sin(theta * lobes));
-      pos.setXYZ(i, x * lobeWave * flare, y + droop, z * lobeWave * flare);
-    }
-  }
-  geo.computeVertexNormals();
-  return geo;
+function createBellSpruceTierGeo(bottomRadius, topRadius, height) {
+  const pts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(bottomRadius * 0.92, 0.0),
+    new THREE.Vector2(bottomRadius, height * 0.06),
+    new THREE.Vector2(bottomRadius * 0.94, height * 0.18),
+    new THREE.Vector2(bottomRadius * 0.72, height * 0.48),
+    new THREE.Vector2(bottomRadius * 0.44, height * 0.76),
+    new THREE.Vector2(topRadius, height),
+    new THREE.Vector2(0.0, height),
+  ];
+  return new THREE.LatheGeometry(pts, 40);
 }
 
 /**
- * High-craft Snow-Dusted Christmas Tree with organic pine tiers, ornaments, fairy lights & gifts.
+ * Designer Stylized Nordic Christmas Tree (Smooth Layered Spruce + Frosted Rims + Warm Halo Fairy Lights)
  */
-export function createChristmasTree({
-  style = 'lush', // 'lush' | 'tech'
-  height = 3.75,
-} = {}) {
+export function createNordicChristmasTree({ height = 3.72 } = {}) {
   const g = new THREE.Group();
-  const scaleFactor = height / 3.75;
+  const scaleFactor = height / 3.72;
   g.scale.setScalar(scaleFactor);
 
-  // Trunk
-  const matTrunk = new THREE.MeshStandardMaterial({ color: 0x4b2e1e, roughness: 0.88 });
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.55, 16), matTrunk);
-  trunk.position.y = 0.27;
+  // Clean wooden trunk + subtle snow base mound
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.15, 0.21, 0.56, 18),
+    new THREE.MeshStandardMaterial({ color: 0x543825, roughness: 0.86 })
+  );
+  trunk.position.y = 0.28;
   trunk.castShadow = true;
   g.add(trunk);
 
-  // Subtle snowy base skirt under tree
-  const snowSkirt = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.38, 1.48, 0.12, 28),
-    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.82 })
-  );
-  snowSkirt.position.y = 0.06;
-  snowSkirt.receiveShadow = true;
-  g.add(snowSkirt);
-
-  const foliageDeep = style === 'tech' ? 0x134e35 : 0x0f4c29;
-  const foliageMid = style === 'tech' ? 0x1c6b48 : 0x166534;
-  const matDeep = new THREE.MeshPhysicalMaterial({
-    color: foliageDeep,
-    roughness: 0.58,
-    metalness: 0.04,
-    clearcoat: 0.18,
-  });
-  const matMid = new THREE.MeshPhysicalMaterial({
-    color: foliageMid,
-    roughness: 0.54,
-    metalness: 0.04,
-    clearcoat: 0.22,
-  });
-  const matSnowTip = new THREE.MeshStandardMaterial({
-    color: 0xf8fafc,
-    roughness: 0.86,
-  });
-
-  // 5 lush overlapping scalloped pine tiers
+  // 4 overlapping smooth bell-curved spruce tiers in rich emerald gradient
   const tiers = [
-    { r: 1.32, h: 1.15, y: 0.96, lobes: 11, rot: 0.0, mat: matDeep },
-    { r: 1.12, h: 1.05, y: 1.48, lobes: 10, rot: 0.28, mat: matMid },
-    { r: 0.90, h: 0.95, y: 1.98, lobes: 9, rot: 0.56, mat: matDeep },
-    { r: 0.68, h: 0.84, y: 2.46, lobes: 8, rot: 0.18, mat: matMid },
-    { r: 0.45, h: 0.72, y: 2.92, lobes: 7, rot: 0.45, mat: matDeep },
+    { br: 1.24, tr: 0.16, h: 1.18, y: 0.44, col: 0x0f4c2b },
+    { br: 1.00, tr: 0.13, h: 1.08, y: 1.12, col: 0x156238 },
+    { br: 0.76, tr: 0.10, h: 0.98, y: 1.78, col: 0x1c7845 },
+    { br: 0.50, tr: 0.02, h: 0.88, y: 2.40, col: 0x249152 },
   ];
 
-  for (const t of tiers) {
-    const tierGeo = createScallopedBoughGeo(t.r, t.h, t.lobes);
-    const tierMesh = new THREE.Mesh(tierGeo, t.mat);
-    tierMesh.position.y = t.y;
-    tierMesh.rotation.y = t.rot;
-    tierMesh.castShadow = true;
-    tierMesh.receiveShadow = true;
-    g.add(tierMesh);
+  const matSnowTrim = new THREE.MeshPhysicalMaterial({
+    color: 0xf4faf7,
+    roughness: 0.72,
+    clearcoat: 0.25,
+  });
 
-    // Subtle frosted snow caps on branch lobe tips
-    for (let k = 0; k < t.lobes; k++) {
-      if (k % 2 === 0) {
-        const a = (k / t.lobes) * TAU + t.rot;
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.085 * (t.r / 1.1), 8, 8), matSnowTip);
-        cap.scale.set(1.4, 0.55, 1.1);
-        cap.position.set(
-          Math.cos(a) * t.r * 1.04,
-          t.y - t.h * 0.48,
-          Math.sin(a) * t.r * 1.04
-        );
-        g.add(cap);
-      }
-    }
+  for (const t of tiers) {
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: t.col,
+      roughness: 0.48,
+      metalness: 0.03,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.45,
+    });
+    const mesh = new THREE.Mesh(createBellSpruceTierGeo(t.br, t.tr, t.h), mat);
+    mesh.position.y = t.y;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+
+    // Subtle sculpted frost rim hugging the lower curved lip of each tier cleanly!
+    const frostRim = new THREE.Mesh(
+      new THREE.TorusGeometry(t.br * 0.96, 0.036, 10, 36),
+      matSnowTrim
+    );
+    frostRim.rotation.x = Math.PI / 2;
+    frostRim.position.y = t.y + 0.06;
+    g.add(frostRim);
   }
 
-  // Glossy metallic Christmas ornaments (Crimson, Pearl White, TECH Lime Green, Ice Silver)
-  const ornColors = [0xd11626, 0xf8fafc, 0x65bb36, 0xe2e8f0];
-  for (let i = 0; i < 16; i++) {
-    const u = 0.12 + (i / 16) * 0.76;
-    const a = i * 2.25;
-    const r = (1.28 * (1 - u * 0.74)) + 0.08;
+  // Sleek metallic ornaments (Pearl White, TECH Lime, Ice Silver, Soft Champagne)
+  const ornColors = [0xf8fafc, 0x65bb36, 0xe2e8f0, 0xfef3c7];
+  for (let i = 0; i < 14; i++) {
+    const u = 0.12 + (i / 14) * 0.75;
+    const a = i * 2.4;
+    const rad = 1.15 * (1 - u * 0.76) + 0.06;
     const orb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.095, 16, 14),
+      new THREE.SphereGeometry(0.088, 16, 14),
       new THREE.MeshPhysicalMaterial({
         color: ornColors[i % ornColors.length],
-        roughness: 0.12,
-        metalness: 0.65,
-        clearcoat: 1.0,
+        roughness: 0.14,
+        metalness: 0.58,
+        clearcoat: 0.95,
       })
     );
-    orb.position.set(Math.cos(a) * r, 0.65 + u * 2.38, Math.sin(a) * r);
-    orb.castShadow = true;
+    orb.position.set(Math.cos(a) * rad, 0.65 + u * 2.35, Math.sin(a) * rad);
     g.add(orb);
   }
 
-  // Delicate warm candlelight & emerald/ruby fairy lights spiraled through branches
+  // Spiral delicate fairy light garland with soft glowing halo sprites
   const lightBulbs = [];
   const spiralPts = [];
-  const bulbColors = [0xfff3c4, 0xff4d5a, 0x86efac, 0xffffff];
-  const steps = 42;
+  const steps = 38;
   for (let i = 0; i <= steps; i++) {
     const u = i / steps;
-    const y = 0.56 + u * 2.58;
-    const rad = (1.30 * (1 - u * 0.77)) + 0.08;
-    const angle = u * TAU * 3.4;
+    const y = 0.54 + u * 2.58;
+    const rad = 1.19 * (1 - u * 0.80) + 0.05;
+    const angle = u * TAU * 3.1;
     spiralPts.push(new THREE.Vector3(Math.cos(angle) * rad, y, Math.sin(angle) * rad));
   }
 
-  const wireCurve = new THREE.CatmullRomCurve3(spiralPts);
   const wireMesh = new THREE.Mesh(
-    new THREE.TubeGeometry(wireCurve, 72, 0.015, 6, false),
-    new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.35, metalness: 0.6 })
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiralPts), 64, 0.012, 6, false),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.6 })
   );
   g.add(wireMesh);
 
   for (let i = 1; i < steps; i += 2) {
     const pt = spiralPts[i];
-    const col = bulbColors[i % bulbColors.length];
+    const isEmerald = i % 3 === 0;
+    const col = isEmerald ? 0x86efac : 0xfff8dc;
     const matBulb = new THREE.MeshStandardMaterial({
       color: col,
       emissive: new THREE.Color(col),
-      emissiveIntensity: 1.15,
-      roughness: 0.15,
+      emissiveIntensity: 1.25,
+      roughness: 0.1,
     });
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), matBulb);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), matBulb);
     bulb.position.copy(pt);
     g.add(bulb);
-    lightBulbs.push({ mesh: bulb, mat: matBulb, u: i / steps, phase: i * 0.45 });
+
+    const haloMat = new THREE.SpriteMaterial({
+      map: isEmerald ? EMERALD_GLOW_TEX : WARM_GLOW_TEX,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const halo = new THREE.Sprite(haloMat);
+    halo.position.copy(pt);
+    halo.scale.setScalar(0.32);
+    g.add(halo);
+
+    lightBulbs.push({ mesh: bulb, mat: matBulb, halo, haloMat, u: i / steps, phase: i * 0.48 });
   }
 
-  // Top luminous platinum-champagne star
-  const star = createStarMesh(0.30, 0xfff8dc, 0xfde68a);
-  star.position.y = 3.48;
+  // Radiant Top Star + Soft Warm Halo
+  const star = createStarMesh(0.28, 0xfffbeb, 0xfde68a);
+  star.position.y = 3.44;
   g.add(star);
 
-  // Luxury wrapped gifts around base (Crimson + Snow White + TECH Emerald — NO yellow!)
+  const starHaloMat = new THREE.SpriteMaterial({
+    map: WARM_GLOW_TEX,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const starHalo = new THREE.Sprite(starHaloMat);
+  starHalo.position.y = 3.44;
+  starHalo.scale.setScalar(1.05);
+  g.add(starHalo);
+
+  // Cohesive luxury TECH + Winter gifts tucked cleanly at base (NO harsh red!)
   const giftSpecs = [
-    { x: -0.98, z: 0.38, size: 0.50, box: 0xc81624, rib: 0xf8fafc },
-    { x: -0.40, z: 0.68, size: 0.42, box: 0xf8fafc, rib: 0xc81624 },
-    { x: 0.68, z: 0.50, size: 0.48, box: 0x65bb36, rib: 0xf8fafc },
+    { x: -0.92, z: 0.35, size: 0.48, box: 0x166534, rib: 0xf8fafc },
+    { x: -0.35, z: 0.62, size: 0.40, box: 0xf8fafc, rib: 0x65bb36 },
+    { x: 0.66, z: 0.46, size: 0.45, box: 0x65bb36, rib: 0xf8fafc },
   ];
   for (const gs of giftSpecs) {
     const gift = createGiftBox({ boxColor: gs.box, ribbonColor: gs.rib, size: gs.size });
@@ -289,119 +299,318 @@ export function createChristmasTree({
   return {
     group: g,
     star,
-    lightBulbs,
     updateLights(t, cascadeLevel = 1.0) {
-      star.rotation.y = loopWave(t, 1) * 0.32;
-      const starGlow = 0.6 + 0.4 * Math.sin(TAU * 3 * t);
-      star.material.emissiveIntensity = 0.45 + 0.75 * cascadeLevel * starGlow;
+      star.rotation.y = loopWave(t, 1) * 0.30;
+      const starPulse = 0.65 + 0.35 * Math.sin(TAU * 3 * t);
+      star.material.emissiveIntensity = 0.45 + 0.85 * cascadeLevel * starPulse;
+      starHaloMat.opacity = 0.25 + 0.60 * cascadeLevel * starPulse;
+      starHalo.scale.setScalar(0.85 + 0.35 * cascadeLevel * starPulse);
 
       for (const b of lightBulbs) {
-        const active = b.u <= cascadeLevel ? 1.0 : 0.15;
+        const active = b.u <= cascadeLevel ? 1.0 : 0.14;
         const twinkle = 0.55 + 0.45 * Math.sin(TAU * 4 * t + b.phase);
-        b.mat.emissiveIntensity = active * (0.55 + 1.1 * twinkle);
-        b.mesh.scale.setScalar(0.88 + 0.26 * twinkle * active);
+        b.mat.emissiveIntensity = active * (0.6 + 1.15 * twinkle);
+        b.haloMat.opacity = active * (0.25 + 0.45 * twinkle);
+        b.mesh.scale.setScalar(0.85 + 0.24 * twinkle * active);
       }
     },
   };
 }
 
 /**
- * Cute TECH Holiday Gift-Delivery Drone (replaces boat in Proposal 1!)
+ * Sleek Translucent Crystal + Circuit Tree for Proposal 2 (Odoo & Code)
  */
-export function createTechGiftDrone() {
+export function createCrystalTechTree({ height = 3.72 } = {}) {
   const g = new THREE.Group();
+  const scaleFactor = height / 3.72;
+  g.scale.setScalar(scaleFactor);
 
-  const matWhite = new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.25, clearcoat: 0.6 });
-  const matDark = new THREE.MeshStandardMaterial({ color: 0x1a221e, roughness: 0.4, metalness: 0.35 });
-  const matGreenGlow = new THREE.MeshStandardMaterial({
-    color: 0x65bb36,
-    emissive: new THREE.Color(0x65bb36),
-    emissiveIntensity: 1.1,
-  });
+  // Sleek dark obsidian tech pedestal
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.82, 0.22, 24),
+    new THREE.MeshPhysicalMaterial({ color: 0x12221a, roughness: 0.25, metalness: 0.6, clearcoat: 0.7 })
+  );
+  base.position.y = 0.11;
+  g.add(base);
 
-  // Central rounded body pod
-  const pod = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 14), matWhite);
-  pod.scale.set(1.35, 0.72, 1.0);
-  pod.castShadow = true;
-  g.add(pod);
+  const baseGlow = new THREE.Mesh(
+    new THREE.TorusGeometry(0.75, 0.025, 10, 32),
+    new THREE.MeshBasicMaterial({ color: 0x65bb36 })
+  );
+  baseGlow.rotation.x = Math.PI / 2;
+  baseGlow.position.y = 0.21;
+  g.add(baseGlow);
 
-  const visorRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.032, 10, 24), matGreenGlow);
-  visorRing.rotation.x = Math.PI / 2;
-  visorRing.scale.set(1.35, 1.0, 1.0);
-  g.add(visorRing);
+  // 4 smooth frosted emerald-glass bell tiers + crisp luminous edge rings
+  const tiers = [
+    { br: 1.18, tr: 0.20, h: 1.08, y: 0.32, col: 0x15803d, op: 0.68 },
+    { br: 0.94, tr: 0.16, h: 0.98, y: 1.02, col: 0x16a34a, op: 0.64 },
+    { br: 0.70, tr: 0.12, h: 0.88, y: 1.70, col: 0x22c55e, op: 0.60 },
+    { br: 0.46, tr: 0.02, h: 0.78, y: 2.34, col: 0x4ade80, op: 0.58 },
+  ];
 
-  // 2 rotor arms + spinning glowing green rings
-  const rotors = [];
-  for (const sx of [-0.46, 0.46]) {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.055), matDark);
-    arm.position.set(sx * 0.7, 0.05, 0);
-    g.add(arm);
+  const rings = [];
+  for (let i = 0; i < tiers.length; i++) {
+    const t = tiers[i];
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: t.col,
+      emissive: new THREE.Color(0x0c4a25),
+      emissiveIntensity: 0.35,
+      roughness: 0.14,
+      metalness: 0.18,
+      transparent: true,
+      opacity: t.op,
+      clearcoat: 1.0,
+    });
+    const cone = new THREE.Mesh(createBellSpruceTierGeo(t.br, t.tr, t.h), mat);
+    cone.position.y = t.y;
+    g.add(cone);
 
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.024, 8, 22), matGreenGlow);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: i % 2 === 0 ? 0x86efac : 0x38bdf8,
+      transparent: true,
+      opacity: 0.85,
+    });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(t.br * 0.98, 0.024, 8, 36), ringMat);
     ring.rotation.x = Math.PI / 2;
-    ring.position.set(sx, 0.12, 0);
+    ring.position.y = t.y + 0.05;
     g.add(ring);
-
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.015, 0.035), matDark);
-    blade.position.set(sx, 0.12, 0);
-    g.add(blade);
-    rotors.push(blade);
+    rings.push({ ring, mat: ringMat, idx: i });
   }
 
-  // Cute Santa bow accent on top of drone
-  const hatDot = new THREE.Mesh(
-    new THREE.ConeGeometry(0.12, 0.22, 14),
-    new THREE.MeshStandardMaterial({ color: 0xc81624, roughness: 0.75 })
+  // Luminous spiral data fiber wrapping up the crystal tree
+  const spiralPts = [];
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40;
+    const rad = 1.15 * (1 - u * 0.82) + 0.06;
+    const a = u * TAU * 2.8;
+    spiralPts.push(new THREE.Vector3(Math.cos(a) * rad, 0.40 + u * 2.75, Math.sin(a) * rad));
+  }
+  const fiberCurve = new THREE.CatmullRomCurve3(spiralPts);
+  const fiber = new THREE.Mesh(
+    new THREE.TubeGeometry(fiberCurve, 64, 0.022, 8, false),
+    new THREE.MeshBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.8 })
   );
-  hatDot.position.set(0, 0.27, 0);
-  hatDot.rotation.z = -0.22;
-  g.add(hatDot);
+  g.add(fiber);
 
-  // Suspended crimson-white Christmas gift box underneath
-  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.28, 6), matDark);
-  cable.position.y = -0.26;
-  g.add(cable);
+  // Orbiting glowing nodes along the tree
+  const nodes = [];
+  const nodePalette = [0x65bb36, 0x38bdf8, 0xf8fafc, 0x714b67];
+  for (let i = 0; i < 10; i++) {
+    const u = 0.08 + (i / 10) * 0.82;
+    const col = nodePalette[i % nodePalette.length];
+    const nm = new THREE.MeshStandardMaterial({
+      color: col,
+      emissive: new THREE.Color(col),
+      emissiveIntensity: 0.95,
+      roughness: 0.15,
+    });
+    const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.10, 0), nm);
+    node.position.copy(fiberCurve.getPointAt(u));
+    g.add(node);
+    nodes.push({ mesh: node, mat: nm, u, phase: i * 0.65 });
+  }
 
-  const gift = createGiftBox({ boxColor: 0xc81624, ribbonColor: 0xf8fafc, size: 0.36 });
-  gift.position.y = -0.72;
-  g.add(gift);
+  const star = createStarMesh(0.28, 0xe0f2fe, 0x86efac);
+  star.position.y = 3.40;
+  g.add(star);
+
+  const starHaloMat = new THREE.SpriteMaterial({
+    map: EMERALD_GLOW_TEX,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const starHalo = new THREE.Sprite(starHaloMat);
+  starHalo.position.y = 3.40;
+  starHalo.scale.setScalar(1.05);
+  g.add(starHalo);
+
+  // Odoo-accented holiday gifts under the crystal tree
+  const dg1 = createGiftBox({ boxColor: 0x017e84, ribbonColor: 0xf8fafc, size: 0.44 });
+  dg1.position.set(-0.92, 0, 0.34);
+  g.add(dg1);
+  const dg2 = createGiftBox({ boxColor: 0x714b67, ribbonColor: 0x86efac, size: 0.40 });
+  dg2.position.set(0.84, 0, 0.36);
+  g.add(dg2);
 
   return {
     group: g,
-    animate(t) {
-      for (const r of rotors) {
-        r.rotation.y = t * TAU * 16;
+    update(t, deployGlow = 0) {
+      g.rotation.y = Math.sin(t * TAU) * 0.20;
+      star.rotation.y = t * TAU;
+      star.scale.setScalar(0.92 + deployGlow * 0.24);
+      starHaloMat.opacity = 0.45 + deployGlow * 0.50;
+      starHalo.scale.setScalar(0.95 + deployGlow * 0.45);
+
+      for (const r of rings) {
+        const wave = 0.55 + 0.45 * Math.sin(TAU * 3 * t - r.idx * 0.85);
+        r.mat.opacity = 0.45 + (0.4 + deployGlow * 0.25) * wave;
       }
-      gift.rotation.z = Math.sin(t * TAU * 3) * 0.08;
+      for (const n of nodes) {
+        n.mesh.rotation.y = t * TAU * 2 + n.phase;
+        const pulse = 0.55 + 0.45 * Math.sin(TAU * 4 * t + n.phase);
+        n.mat.emissiveIntensity = 0.5 + (0.75 + deployGlow * 0.6) * pulse;
+      }
     },
   };
 }
 
 /**
- * Refined Sculpted Christmas Sleigh & Reindeer (Crimson + Champagne Silver + Warm Reindeer)
+ * Sleek Floating TECH Hover-Sled carrying luxury winter gifts (Proposal 1)
+ */
+export function createHoverGiftTray() {
+  const g = new THREE.Group();
+
+  const matDeck = new THREE.MeshPhysicalMaterial({
+    color: 0xf8fafc,
+    roughness: 0.22,
+    metalness: 0.12,
+    clearcoat: 0.75,
+  });
+  const matTrim = new THREE.MeshStandardMaterial({
+    color: 0x65bb36,
+    emissive: new THREE.Color(0x65bb36),
+    emissiveIntensity: 0.85,
+  });
+  const matDark = new THREE.MeshStandardMaterial({
+    color: 0x14241c,
+    roughness: 0.38,
+    metalness: 0.4,
+  });
+
+  // Rounded floating tray base
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.78, 0.16, 28), matDeck);
+  deck.scale.set(1.25, 1.0, 0.78);
+  deck.position.y = 0.36;
+  deck.castShadow = true;
+  g.add(deck);
+
+  // Glowing emerald levitation perimeter ring
+  const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.036, 10, 32), matTrim);
+  glowRing.rotation.x = Math.PI / 2;
+  glowRing.scale.set(1.26, 0.78, 1.0);
+  glowRing.position.y = 0.32;
+  g.add(glowRing);
+
+  const underPod = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.30, 0.08, 20), matDark);
+  underPod.position.y = 0.25;
+  g.add(underPod);
+
+  // Soft thruster glow sprite underneath
+  const thrust = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: EMERALD_GLOW_TEX,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  thrust.position.y = 0.14;
+  thrust.scale.set(1.9, 0.45, 1);
+  g.add(thrust);
+
+  // 2 resting luxury gifts on the tray (3rd gift is picked up by Tecito!)
+  const g1 = createGiftBox({ boxColor: 0x166534, ribbonColor: 0xf8fafc, size: 0.56 });
+  g1.position.set(-0.34, 0.44, -0.04);
+  g1.rotation.y = 0.22;
+  g.add(g1);
+
+  const g2 = createGiftBox({ boxColor: 0xf8fafc, ribbonColor: 0x65bb36, size: 0.48 });
+  g2.position.set(0.32, 0.44, 0.06);
+  g2.rotation.y = -0.18;
+  g.add(g2);
+
+  return { group: g, thrust };
+}
+
+/**
+ * Sleek Rounded Glassmorphic 3D Card Plaque for Proposal 2 (Odoo 19, CRM, IA, ERP)
+ */
+export function createGlassCardBadge(title, subtitle, accentHex = '#65bb36') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 384;
+  canvas.height = 200;
+  const ctx = canvas.getContext('2d');
+
+  ctx.clearRect(0, 0, 384, 200);
+
+  // Frosted dark obsidian rounded glass card
+  ctx.fillStyle = 'rgba(13, 25, 20, 0.94)';
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 364, 180, 30);
+  ctx.fill();
+
+  // Crisp glowing border
+  ctx.strokeStyle = accentHex;
+  ctx.lineWidth = 7;
+  ctx.stroke();
+
+  // Top accent bar
+  ctx.fillStyle = accentHex;
+  ctx.beginPath();
+  ctx.roundRect(36, 32, 64, 14, 7);
+  ctx.fill();
+
+  // Holiday tiny star sparkle on top-right
+  ctx.fillStyle = '#fef3c7';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('✦', 344, 52);
+
+  // Title
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 56px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, 36, 104);
+
+  // Subtitle pill
+  ctx.fillStyle = '#a7f3d0';
+  ctx.font = '700 24px "JetBrains Mono", monospace';
+  ctx.fillText(subtitle, 36, 156);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    side: THREE.DoubleSide,
+  });
+
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 0.93), mat);
+  return card;
+}
+
+/**
+ * Refined Deep Emerald & Champagne-Silver Sleigh & Reindeer (Proposal 3 — zero harsh red!)
  */
 export function createSleighAndReindeer() {
   const g = new THREE.Group();
 
-  const matRed = new THREE.MeshPhysicalMaterial({
-    color: 0xc41422,
-    roughness: 0.28,
-    clearcoat: 0.65,
+  const matSleigh = new THREE.MeshPhysicalMaterial({
+    color: 0x14532d,
+    roughness: 0.25,
+    metalness: 0.15,
+    clearcoat: 0.72,
   });
   const matSilver = new THREE.MeshPhysicalMaterial({
     color: 0xf1f5f9,
-    roughness: 0.20,
-    metalness: 0.75,
-    emissive: new THREE.Color(0x94a3b8),
-    emissiveIntensity: 0.18,
+    roughness: 0.18,
+    metalness: 0.78,
+    emissive: new THREE.Color(0xcbd5e1),
+    emissiveIntensity: 0.22,
   });
   const matDeer = new THREE.MeshStandardMaterial({
-    color: 0x6b4c35,
-    roughness: 0.58,
-    metalness: 0.1,
+    color: 0x6b4f3a,
+    roughness: 0.56,
+    metalness: 0.08,
   });
 
-  // Curved sleigh silhouette via ExtrudeGeometry
   const sleighShape = new THREE.Shape();
   sleighShape.moveTo(-0.62, 0.20);
   sleighShape.quadraticCurveTo(-0.68, 0.68, -0.40, 0.76);
@@ -418,11 +627,11 @@ export function createSleighAndReindeer() {
     bevelSegments: 3,
   });
   hullGeo.translate(0, 0, -0.24);
-  const hull = new THREE.Mesh(hullGeo, matRed);
+  const hull = new THREE.Mesh(hullGeo, matSleigh);
   hull.castShadow = true;
   g.add(hull);
 
-  // Curved silver runners
+  // Silver trim & curved runners
   for (const rz of [-0.22, 0.22]) {
     const rCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-0.72, 0.10, rz),
@@ -434,11 +643,11 @@ export function createSleighAndReindeer() {
     g.add(runner);
   }
 
-  // Gifts tucked neatly inside sleigh
+  // Gifts tucked neatly inside sleigh (TECH green + pearl white)
   const g1 = createGiftBox({ boxColor: 0x65bb36, ribbonColor: 0xf8fafc, size: 0.34 });
   g1.position.set(-0.18, 0.42, 0.04);
   g.add(g1);
-  const g2 = createGiftBox({ boxColor: 0xf8fafc, ribbonColor: 0xc41422, size: 0.28 });
+  const g2 = createGiftBox({ boxColor: 0xf8fafc, ribbonColor: 0x166534, size: 0.28 });
   g2.position.set(0.18, 0.42, -0.05);
   g.add(g2);
 
@@ -455,7 +664,7 @@ export function createSleighAndReindeer() {
 
     const collar = new THREE.Mesh(
       new THREE.TorusGeometry(0.12, 0.025, 8, 14),
-      new THREE.MeshStandardMaterial({ color: 0xc41422 })
+      new THREE.MeshStandardMaterial({ color: 0x65bb36 })
     );
     collar.rotation.y = Math.PI / 2;
     collar.position.set(0.16, 0.34, 0);
@@ -481,11 +690,11 @@ export function createSleighAndReindeer() {
 
     if (d === 1) {
       const nose = new THREE.Mesh(
-        new THREE.SphereGeometry(0.055, 10, 10),
+        new THREE.SphereGeometry(0.052, 10, 10),
         new THREE.MeshStandardMaterial({
-          color: 0xff2233,
-          emissive: new THREE.Color(0xff1e2d),
-          emissiveIntensity: 1.9,
+          color: 0xfff8dc,
+          emissive: new THREE.Color(0xfef08a),
+          emissiveIntensity: 2.0,
         })
       );
       nose.position.set(0.48, 0.60, 0);
@@ -529,13 +738,14 @@ export function createSleighAndReindeer() {
 }
 
 /**
- * Cute Detailed 3D Snowman with coal eyes, smile, carrot nose, scarf, twig arms & top hat
+ * Cute Animated 3D Snowman with emerald scarf, coal smile & waving arm!
  */
 export function createDetailedSnowman() {
   const snowman = new THREE.Group();
   const snowMat = new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.72, clearcoat: 0.25 });
   const coalMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
   const twigMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 });
+  const scarfMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.72 });
 
   const smBottom = new THREE.Mesh(new THREE.SphereGeometry(0.60, 22, 18), snowMat);
   smBottom.position.y = 0.50;
@@ -552,28 +762,24 @@ export function createDetailedSnowman() {
   smHead.castShadow = true;
   snowman.add(smHead);
 
-  // Coat coal buttons
   for (const by of [1.10, 1.32]) {
     const btn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), coalMat);
     btn.position.set(0, by, 0.43);
     snowman.add(btn);
   }
 
-  // Coal eyes
   for (const ex of [-0.11, 0.11]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), coalMat);
     eye.position.set(ex, 1.87, 0.30);
     snowman.add(eye);
   }
 
-  // Smiling coal dots
   for (let i = -2; i <= 2; i++) {
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), coalMat);
     dot.position.set(i * 0.055, 1.70 + (i * i) * 0.008, 0.31);
     snowman.add(dot);
   }
 
-  // Carrot nose
   const smCarrot = new THREE.Mesh(
     new THREE.ConeGeometry(0.052, 0.24, 10),
     new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.45 })
@@ -582,39 +788,47 @@ export function createDetailedSnowman() {
   smCarrot.position.set(0, 1.80, 0.38);
   snowman.add(smCarrot);
 
-  // Cozy crimson scarf + tail
-  const smScarf = new THREE.Mesh(
-    new THREE.TorusGeometry(0.29, 0.078, 12, 22),
-    new THREE.MeshStandardMaterial({ color: 0xc41624, roughness: 0.72 })
-  );
+  // Cozy TECH-emerald scarf + tail
+  const smScarf = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.078, 12, 22), scarfMat);
   smScarf.rotation.x = Math.PI / 2;
   smScarf.position.y = 1.54;
   snowman.add(smScarf);
 
-  const smTail = new THREE.Mesh(
-    new THREE.BoxGeometry(0.11, 0.32, 0.05),
-    new THREE.MeshStandardMaterial({ color: 0xc41624, roughness: 0.72 })
-  );
+  const smTail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.05), scarfMat);
   smTail.position.set(0.24, 1.38, 0.22);
   smTail.rotation.z = 0.25;
   snowman.add(smTail);
 
-  // Cute twig arms with red mittens
-  for (const side of [-1, 1]) {
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.032, 0.48, 8), twigMat);
-    arm.position.set(side * 0.56, 1.32, 0.05);
-    arm.rotation.z = side * -0.95;
-    snowman.add(arm);
+  // Articulated Left & Right twig arms
+  const leftArmPivot = new THREE.Group();
+  leftArmPivot.position.set(-0.38, 1.28, 0.05);
+  const lTwig = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.032, 0.46, 8), twigMat);
+  lTwig.position.set(-0.20, 0.12, 0);
+  lTwig.rotation.z = 1.05;
+  leftArmPivot.add(lTwig);
+  const lMitten = new THREE.Mesh(
+    new THREE.SphereGeometry(0.078, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0x65bb36, roughness: 0.6 })
+  );
+  lMitten.position.set(-0.42, 0.22, 0);
+  leftArmPivot.add(lMitten);
+  snowman.add(leftArmPivot);
 
-    const mitten = new THREE.Mesh(
-      new THREE.SphereGeometry(0.075, 10, 10),
-      new THREE.MeshStandardMaterial({ color: 0x65bb36, roughness: 0.65 })
-    );
-    mitten.position.set(side * 0.76, 1.44, 0.05);
-    snowman.add(mitten);
-  }
+  const rightArmPivot = new THREE.Group();
+  rightArmPivot.position.set(0.38, 1.28, 0.05);
+  const rTwig = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.032, 0.46, 8), twigMat);
+  rTwig.position.set(0.20, 0.12, 0);
+  rTwig.rotation.z = -1.05;
+  rightArmPivot.add(rTwig);
+  const rMitten = new THREE.Mesh(
+    new THREE.SphereGeometry(0.078, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0x65bb36, roughness: 0.6 })
+  );
+  rMitten.position.set(0.42, 0.22, 0);
+  rightArmPivot.add(rMitten);
+  snowman.add(rightArmPivot);
 
-  // Top hat with crimson & green holiday band
+  // Top hat with TECH emerald ribbon band
   const smHatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.055, 20), coalMat);
   smHatBrim.position.y = 2.08;
   snowman.add(smHatBrim);
@@ -623,18 +837,27 @@ export function createDetailedSnowman() {
   snowman.add(smHatTop);
   const smHatBand = new THREE.Mesh(
     new THREE.CylinderGeometry(0.265, 0.265, 0.08, 20),
-    new THREE.MeshStandardMaterial({ color: 0xc41624, roughness: 0.45 })
+    new THREE.MeshStandardMaterial({ color: 0x65bb36, roughness: 0.42 })
   );
   smHatBand.position.y = 2.14;
   snowman.add(smHatBand);
 
-  return snowman;
+  return {
+    group: snowman,
+    animate(t) {
+      snowman.rotation.z = Math.sin(t * TAU * 2) * 0.04;
+      snowman.rotation.y = -0.14 + Math.sin(t * TAU) * 0.14;
+      // Playful cheerful wave!
+      leftArmPivot.rotation.z = Math.sin(t * TAU * 3) * 0.22;
+      rightArmPivot.rotation.z = -Math.sin(t * TAU * 3 + 0.6) * 0.26;
+    },
+  };
 }
 
 /**
- * Soft 3D rolling snow mounds strictly above yFloor (-1.50) so they NEVER bleed over the dark footer bar.
+ * Soft Distant Background Pine Silhouettes + Rolling Snow Horizon strictly above yFloor (-1.50).
  */
-export function createSnowHorizonHills(tint = 0xe9f3ed) {
+export function createWinterLandscape(tint = 0xe8f2ec, includePines = true) {
   const g = new THREE.Group();
   const matHill = new THREE.MeshStandardMaterial({
     color: tint,
@@ -644,47 +867,66 @@ export function createSnowHorizonHills(tint = 0xe9f3ed) {
 
   const shape = new THREE.Shape();
   shape.moveTo(-24, -1.50);
-  shape.lineTo(-24, -1.25);
-  shape.quadraticCurveTo(-15, -0.78, -6, -1.28);
-  shape.quadraticCurveTo(4, -0.68, 14, -1.26);
-  shape.quadraticCurveTo(23, -0.74, 33, -1.22);
+  shape.lineTo(-24, -1.24);
+  shape.quadraticCurveTo(-15, -0.78, -6, -1.26);
+  shape.quadraticCurveTo(4, -0.72, 14, -1.24);
+  shape.quadraticCurveTo(23, -0.76, 33, -1.20);
   shape.lineTo(33, -1.50);
   shape.closePath();
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.4,
-    bevelEnabled: false,
-    curveSegments: 24,
-  });
-  const ridge = new THREE.Mesh(geo, matHill);
+  const ridge = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false, curveSegments: 24 }),
+    matHill
+  );
   ridge.position.z = -2.6;
   g.add(ridge);
 
-  // Second softer distant ridge slightly taller & lighter
   const shape2 = new THREE.Shape();
   shape2.moveTo(-24, -1.50);
   shape2.lineTo(-24, -1.10);
-  shape2.quadraticCurveTo(-9, -0.58, 2, -1.16);
-  shape2.quadraticCurveTo(15, -0.52, 33, -1.14);
+  shape2.quadraticCurveTo(-9, -0.60, 2, -1.16);
+  shape2.quadraticCurveTo(15, -0.56, 33, -1.14);
   shape2.lineTo(33, -1.50);
   shape2.closePath();
 
-  const matHillBack = new THREE.MeshStandardMaterial({
-    color: 0xf1f7f4,
-    roughness: 0.95,
-  });
   const ridge2 = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(shape2, { depth: 0.3, bevelEnabled: false, curveSegments: 24 }),
-    matHillBack
+    new THREE.ExtrudeGeometry(shape2, { depth: 0.25, bevelEnabled: false, curveSegments: 24 }),
+    new THREE.MeshStandardMaterial({ color: 0xf1f7f4, roughness: 0.95 })
   );
   ridge2.position.z = -3.4;
   g.add(ridge2);
+
+  if (includePines) {
+    const bgPineMat = new THREE.MeshStandardMaterial({
+      color: 0xd3e6dc,
+      roughness: 0.9,
+    });
+    const pineSpecs = [
+      { x: -10.5, s: 0.55, z: -2.8 },
+      { x: -1.8, s: 0.42, z: -3.0 },
+      { x: 6.2, s: 0.48, z: -2.9 },
+      { x: 16.5, s: 0.52, z: -2.8 },
+      { x: 21.8, s: 0.44, z: -3.0 },
+    ];
+    for (const ps of pineSpecs) {
+      const p = new THREE.Group();
+      p.position.set(ps.x, -1.48, ps.z);
+      p.scale.setScalar(ps.s);
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.5, 14), bgPineMat);
+      c1.position.y = 0.85;
+      p.add(c1);
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.3, 14), bgPineMat);
+      c2.position.y = 1.65;
+      p.add(c2);
+      g.add(p);
+    }
+  }
 
   return g;
 }
 
 /**
- * Odoo 19 Curved Holographic Terminal (TECH Green + Ice Cyan + Odoo Plum, zero garish yellow!)
+ * Odoo 19 Curved Holographic Terminal (Sleek TECH Emerald + Odoo Teal/Plum, ZERO harsh red!)
  */
 export function createOdooHolostation() {
   const group = new THREE.Group();
@@ -697,17 +939,17 @@ export function createOdooHolostation() {
   tex.colorSpace = THREE.SRGBColorSpace;
 
   const drawCodeScreen = (t) => {
-    ctx.fillStyle = '#0b1813';
+    ctx.fillStyle = '#0a1612';
     ctx.fillRect(0, 0, 640, 360);
 
-    ctx.fillStyle = '#12281e';
+    ctx.fillStyle = '#11251d';
     ctx.fillRect(0, 0, 640, 62);
 
-    const dots = ['#ef4444', '#e2e8f0', '#65bb36'];
+    const dots = ['#65bb36', '#38bdf8', '#e2e8f0'];
     for (let i = 0; i < 3; i++) {
       ctx.fillStyle = dots[i];
       ctx.beginPath();
-      ctx.arc(28 + i * 26, 31, 9, 0, TAU);
+      ctx.arc(28 + i * 26, 31, 8, 0, TAU);
       ctx.fill();
     }
 
@@ -726,7 +968,7 @@ export function createOdooHolostation() {
     const lines = [
       { text: 'class TechNavidad(Model):', color: '#65bb36' },
       { text: '  odoo = "19 Enterprise"', color: '#f8fafc' },
-      { text: '  def regalar_ia(self):', color: '#38bdf8' },
+      { text: '  def agentes_ia(self):', color: '#38bdf8' },
       { text: '    return deploy(2027)', color: '#86efac' },
     ];
 
@@ -746,18 +988,18 @@ export function createOdooHolostation() {
     });
 
     const readyPulse = clamp((t - 0.50) / 0.16, 0, 1);
-    ctx.fillStyle = readyPulse > 0.5 ? '#166534' : '#1e293b';
+    ctx.fillStyle = readyPulse > 0.5 ? '#14532d' : '#182722';
     ctx.beginPath();
     ctx.roundRect(22, 294, 596, 50, 12);
     ctx.fill();
-    ctx.strokeStyle = readyPulse > 0.5 ? '#65bb36' : '#334155';
+    ctx.strokeStyle = readyPulse > 0.5 ? '#65bb36' : '#2d4a3e';
     ctx.lineWidth = 4;
     ctx.stroke();
 
     ctx.font = '800 24px "JetBrains Mono", monospace';
     ctx.fillStyle = readyPulse > 0.5 ? '#dcfce7' : '#cbd5e1';
     ctx.fillText(
-      readyPulse > 0.5 ? '✓ ODOO + IA · 2027 READY' : '⚡ BUILDING ODOO MODULES...',
+      readyPulse > 0.5 ? '✓ ODOO 19 + IA · 2027 READY' : '⚡ DEPLOYING ODOO MODULES...',
       44,
       328
     );
@@ -771,113 +1013,42 @@ export function createOdooHolostation() {
     map: tex,
     emissiveMap: tex,
     emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.88,
-    roughness: 0.18,
-    metalness: 0.1,
+    emissiveIntensity: 0.90,
+    roughness: 0.16,
+    metalness: 0.08,
   });
 
   const bezelMat = new THREE.MeshPhysicalMaterial({
-    color: 0x16221c,
-    roughness: 0.24,
-    metalness: 0.45,
-    clearcoat: 0.65,
+    color: 0x13221c,
+    roughness: 0.22,
+    metalness: 0.48,
+    clearcoat: 0.72,
   });
 
   const monitor = new THREE.Group();
-  monitor.position.set(0, 1.52, 0.22);
-  monitor.rotation.x = -0.14;
-  monitor.rotation.y = -0.18;
+  monitor.position.set(0, 1.50, 0.22);
+  monitor.rotation.x = -0.10;
+  monitor.rotation.y = -0.14;
 
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.54, 0.10), bezelMat);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.68, 1.56, 0.09), bezelMat);
   frame.castShadow = true;
   monitor.add(frame);
 
-  const display = new THREE.Mesh(new THREE.PlaneGeometry(2.48, 1.38), screenMat);
-  display.position.z = 0.056;
-  monitor.add(display);
-
-  // Cute festive crimson berry ornament on top-right monitor bezel
-  const cornerGiftBow = new THREE.Mesh(
-    new THREE.SphereGeometry(0.11, 10, 10),
-    new THREE.MeshStandardMaterial({ color: 0xc81624, emissive: 0x45050b })
+  // Sleek glowing emerald top edge bar
+  const topGlow = new THREE.Mesh(
+    new THREE.BoxGeometry(2.68, 0.04, 0.10),
+    new THREE.MeshBasicMaterial({ color: 0x65bb36 })
   );
-  cornerGiftBow.position.set(1.24, 0.72, 0.06);
-  monitor.add(cornerGiftBow);
+  topGlow.position.y = 0.78;
+  monitor.add(topGlow);
+
+  const display = new THREE.Mesh(new THREE.PlaneGeometry(2.50, 1.40), screenMat);
+  display.position.z = 0.052;
+  monitor.add(display);
 
   group.add(monitor);
 
-  const kbGroup = new THREE.Group();
-  kbGroup.position.set(-0.22, 0.86, 0.72);
-  kbGroup.rotation.x = 0.25;
-  kbGroup.rotation.y = -0.12;
-  const kbBase = new THREE.Mesh(
-    new THREE.BoxGeometry(1.55, 0.08, 0.56),
-    new THREE.MeshPhysicalMaterial({
-      color: 0x182b22,
-      roughness: 0.22,
-      metalness: 0.2,
-      transparent: true,
-      opacity: 0.90,
-    })
-  );
-  kbGroup.add(kbBase);
-
-  const keyMat = new THREE.MeshStandardMaterial({
-    color: 0x65bb36,
-    emissive: new THREE.Color(0x65bb36),
-    emissiveIntensity: 0.62,
-  });
-  for (let r = 0; r < 2; r++) {
-    for (let c = 0; c < 6; c++) {
-      const k = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.16), keyMat);
-      k.position.set(-0.55 + c * 0.22, 0.05, -0.11 + r * 0.22);
-      kbGroup.add(k);
-    }
-  }
-  group.add(kbGroup);
-
-  return { group, monitor, kbGroup, drawCodeScreen };
-}
-
-export function createOdooCubeBadge(label, colorHex) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = colorHex;
-  ctx.fillRect(0, 0, 256, 256);
-
-  // Crisp festive snow-white satin ribbon band
-  ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
-  ctx.fillRect(112, 0, 32, 256);
-  ctx.fillRect(0, 112, 256, 32);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath();
-  ctx.roundRect(40, 72, 176, 112, 24);
-  ctx.fill();
-  ctx.strokeStyle = '#86efac';
-  ctx.lineWidth = 6;
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 54px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, 128, 130);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshPhysicalMaterial({
-    map: tex,
-    roughness: 0.22,
-    metalness: 0.15,
-    clearcoat: 0.6,
-  });
-  const cube = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.66, 0.66), mat);
-  cube.castShadow = true;
-  return cube;
+  return { group, monitor, drawCodeScreen };
 }
 
 export function createSnowSystem({

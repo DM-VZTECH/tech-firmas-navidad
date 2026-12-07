@@ -379,6 +379,8 @@ export class TecitoRig {
   constructor(options = {}) {
     const {
       enableScarf = false,
+      scarfColor = 0x166534,
+      enableHoverGlow = false,
       scale = 1.0,
     } = options;
 
@@ -422,6 +424,16 @@ export class TecitoRig {
       bumpScale: 0.015,
     });
 
+    const matScarf = new THREE.MeshPhysicalMaterial({
+      color: scarfColor,
+      roughness: 0.82,
+      metalness: 0.02,
+      sheen: 0.7,
+      sheenColor: new THREE.Color(0x86efac),
+      bumpMap: fleeceBump,
+      bumpScale: 0.014,
+    });
+
     const matFur = new THREE.MeshStandardMaterial({
       color: BRAND_COLORS.furWhite,
       roughness: 0.94,
@@ -435,6 +447,22 @@ export class TecitoRig {
       roughness: 0.58,
       metalness: 0.08,
     });
+
+    // Optional soft emerald hover-jet ring beneath boots
+    this.hoverRing = null;
+    if (enableHoverGlow) {
+      this.hoverRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.04, 10, 28),
+        new THREE.MeshBasicMaterial({
+          color: 0x65bb36,
+          transparent: true,
+          opacity: 0.52,
+        })
+      );
+      this.hoverRing.rotation.x = Math.PI / 2;
+      this.hoverRing.position.y = 0.04;
+      this.root.add(this.hoverRing);
+    }
 
     // === BODY HIERARCHY ===
     this.bodyGroup = new THREE.Group();
@@ -504,7 +532,7 @@ export class TecitoRig {
     // Optional Christmas Scarf (Proposal 3)
     this.scarfSegments = [];
     if (enableScarf) {
-      const scarfCollar = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.105, 16, 28), matHatRed);
+      const scarfCollar = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.105, 16, 28), matScarf);
       scarfCollar.rotation.x = Math.PI / 2;
       scarfCollar.position.set(0, 0.86, 0.02);
       scarfCollar.castShadow = true;
@@ -522,7 +550,7 @@ export class TecitoRig {
       this.spineGroup.add(scarfAnchor);
       for (let i = 0; i < 4; i++) {
         const seg = new THREE.Group();
-        const segMat = i % 2 === 0 ? matHatRed : matFur;
+        const segMat = i % 2 === 0 ? matScarf : matFur;
         const piece = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.065), segMat);
         piece.position.set(-0.05, -0.08, 0);
         piece.castShadow = true;

@@ -27,7 +27,7 @@ export function mountSignatureBanner(container, proposalId, options = {}) {
         <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.8" />
       </linearGradient>
       <radialGradient id="ambientGlow-${proposalId}" cx="68%" cy="44%" r="48%">
-        <stop offset="0%" stop-color="${proposalId === 3 ? '#fef2f2' : proposalId === 2 ? '#dcfce7' : '#e0f2fe'}" stop-opacity="0.65" />
+        <stop offset="0%" stop-color="${proposalId === 3 ? '#ecfdf5' : proposalId === 2 ? '#dcfce7' : '#e0f2fe'}" stop-opacity="0.65" />
         <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
       </radialGradient>
     </defs>
