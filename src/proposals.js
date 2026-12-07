@@ -159,9 +159,11 @@ function createSparklePool(count = 18, colors = [0x65bb36, 0xfff8dc, 0x86efac]) 
 }
 
 /**
- * PROPOSAL 1: Desfile Mágico de Regalos — Ultra-Fluid Hover-Glide Choreography!
- * Tecito glides effortlessly on emerald hover-boots guiding his levitating holiday gift tray
- * to the smooth Nordic Christmas Tree, delivers a glowing gift, winks & waves, and sweeps smoothly back!
+ * PROPOSAL 1: Tecito Adorable Entregando Regalos — Calm, Grounded, Ultra-Smooth Pixar Motion!
+ * Zero hover-dangling legs, zero IK snaps, zero frantic zipping:
+ * Tecito stands/strolls gently on the snow holding a gift, smoothly lifts it onto a graceful
+ * luminous wish-ribbon carrying wrapped TECH gifts across the banner to the Nordic Tree,
+ * then turns warmly to the camera, winks, and gives a silky-smooth wave!
  */
 function buildProposal1(scene) {
   const yFloor = -1.52;
@@ -182,201 +184,205 @@ function buildProposal1(scene) {
   tree.group.position.set(26.4, yFloor, -0.30);
   scene.add(tree.group);
 
-  // Sleek Floating TECH Hover Gift-Tray gliding smoothly ahead of Tecito!
-  const hoverTray = createHoverGiftTray();
-  scene.add(hoverTray.group);
+  // Cozy grounded gift stack right beside Tecito (ready to deliver!)
+  const leftGift1 = createGiftBox({ boxColor: 0x14532d, ribbonColor: 0xf8fafc, size: 0.48 });
+  leftGift1.position.set(-8.6, yFloor, -0.22);
+  leftGift1.rotation.y = 0.25;
+  scene.add(leftGift1);
 
-  // Soft trailing emerald light dust orbs behind hover tray
-  const trailOrbs = [];
-  for (let i = 0; i < 10; i++) {
-    const orb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.065, 8, 8),
+  const leftGift2 = createGiftBox({ boxColor: 0xf8fafc, ribbonColor: 0x65bb36, size: 0.38 });
+  leftGift2.position.set(-7.8, yFloor, 0.22);
+  leftGift2.rotation.y = -0.28;
+  scene.add(leftGift2);
+
+  // Extra waiting gifts gracefully nestled midway near the tree
+  const rightGift1 = createGiftBox({ boxColor: 0x166534, ribbonColor: 0xf8fafc, size: 0.46 });
+  rightGift1.position.set(21.4, yFloor, -0.26);
+  rightGift1.rotation.y = -0.20;
+  scene.add(rightGift1);
+
+  const rightGift2 = createGiftBox({ boxColor: 0xf8fafc, ribbonColor: 0x65bb36, size: 0.38 });
+  rightGift2.position.set(22.2, yFloor, 0.18);
+  rightGift2.rotation.y = 0.24;
+  scene.add(rightGift2);
+
+  // Graceful gentle wish-ribbon arc guiding floating gifts smoothly from Tecito to the Tree!
+  const giftCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-2.6, -0.10, 0.40),
+    new THREE.Vector3(4.2, 0.85, 0.25),
+    new THREE.Vector3(11.8, 0.52, 0.18),
+    new THREE.Vector3(18.6, 0.88, 0.12),
+    new THREE.Vector3(24.0, -0.88, 0.24),
+  ]);
+
+  const ribbonMat = new THREE.MeshStandardMaterial({
+    color: 0x65bb36,
+    emissive: new THREE.Color(0x86efac),
+    emissiveIntensity: 0.72,
+    transparent: true,
+    opacity: 0.34,
+  });
+  const ribbonMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(giftCurve, 84, 0.032, 8, false),
+    ribbonMat
+  );
+  scene.add(ribbonMesh);
+
+  // Soft glowing stardust beads drifting smoothly along the ribbon
+  const dustBeads = [];
+  for (let i = 0; i < 12; i++) {
+    const bead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 8, 8),
       new THREE.MeshBasicMaterial({
         color: i % 2 === 0 ? 0x65bb36 : 0xfff8dc,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.75,
       })
     );
-    scene.add(orb);
-    trailOrbs.push(orb);
+    scene.add(bead);
+    dustBeads.push({ mesh: bead, offset: i / 12 });
   }
 
-  // Hero gift delivered smoothly from Tecito's hands / hover tray to tree base!
-  const heroGift = createGiftBox({ boxColor: 0x65bb36, ribbonColor: 0xf8fafc, size: 0.50 });
-  scene.add(heroGift);
+  // 3 beautifully wrapped gifts sailing serenely in continuous loop along the gift-wish arc!
+  const floatingGifts = [
+    { mesh: createGiftBox({ boxColor: 0x65bb36, ribbonColor: 0xf8fafc, size: 0.50 }), offset: 0.0 },
+    { mesh: createGiftBox({ boxColor: 0xf8fafc, ribbonColor: 0x166534, size: 0.44 }), offset: 0.333 },
+    { mesh: createGiftBox({ boxColor: 0x14532d, ribbonColor: 0x86efac, size: 0.46 }), offset: 0.666 },
+  ];
+  for (const fg of floatingGifts) {
+    scene.add(fg.mesh);
+  }
 
-  // Tecito gliding smoothly on subtle emerald hover-boots!
-  const tecito = new TecitoRig({ enableScarf: false, enableHoverGlow: true, scale: 0.88 });
+  // Gift held gently in Tecito's hands during the opening offer beat
+  const heldGift = createGiftBox({ boxColor: 0x65bb36, ribbonColor: 0xf8fafc, size: 0.46 });
+  scene.add(heldGift);
+
+  // Grounded, expressive Tecito (NO awkward floating!)
+  const tecito = new TecitoRig({ enableScarf: false, enableHoverGlow: false, scale: 0.88 });
   scene.add(tecito.root);
 
-  const sparks = createSparklePool(20, [0x65bb36, 0xfff8dc, 0x86efac]);
+  const sparks = createSparklePool(18, [0x65bb36, 0xfff8dc, 0x86efac]);
   scene.add(sparks.group);
 
-  // Smooth periodic glide position function X(t) with continuous velocity V(t)
-  const getGlideX = (t) => {
-    // 0.0 -> 0.42: smooth glide from -6.2 -> +12.4
-    // 0.42 -> 0.72: gentle hovering float around +12.4 .. +13.2 while delivering & waving
-    // 0.72 -> 1.00: silky sweeping return glide back to -6.2
-    const w = ((t % 1) + 1) % 1;
-    if (w < 0.42) {
-      return lerp(-6.2, 12.6, easeInOutSine(w / 0.42));
-    } else if (w < 0.72) {
-      const u = (w - 0.42) / 0.30;
-      return 12.6 + Math.sin(u * Math.PI) * 0.65;
-    } else {
-      return lerp(12.6, -6.2, easeInOutSine((w - 0.72) / 0.28));
-    }
-  };
+  // Reusable vectors for 100% continuous smooth pose blending (ZERO snaps!)
+  const vLeft = new THREE.Vector3();
+  const vRight = new THREE.Vector3();
+  const vPoleL = new THREE.Vector3();
+  const vPoleR = new THREE.Vector3();
 
   return {
     update(t) {
       snow.update(t);
 
-      // Finite-difference velocity for natural fluid banking, lean & hat inertia!
-      const eps = 0.002;
-      const xNow = getGlideX(t);
-      const xNext = getGlideX(t + eps);
-      const velX = clamp((xNext - xNow) / (eps * 32), -1.0, 1.0);
-      const speedAbs = Math.abs(velX);
-
-      // Continuous effortless hover-bob + joyful hop when waving
-      const waveWindow = windowPulse(t, 0.54, 0.73);
-      const hoverBob = 0.14 + Math.sin(t * TAU * 3) * 0.075 + waveWindow * Math.abs(Math.sin(t * TAU * 6)) * 0.16;
-
-      tecito.root.position.set(xNow, yFloor + hoverBob, 0.26);
-
-      // Smooth yaw turning gently into direction of travel, facing camera warmly when waving!
-      const travelYaw = clamp(velX * 0.55, -0.45, 0.48);
-      const yaw = lerp(travelYaw, 0.08, waveWindow);
-      tecito.root.rotation.y = yaw;
-
-      // Subtle hover ring shimmer
-      if (tecito.hoverRing) {
-        tecito.hoverRing.scale.setScalar(0.92 + Math.sin(t * TAU * 6) * 0.12);
-        tecito.hoverRing.material.opacity = 0.38 + speedAbs * 0.35;
+      // Move stardust & floating gifts calmly along the wish arc (continuous seamless loop!)
+      for (const b of dustBeads) {
+        const u = (t * 1.0 + b.offset) % 1;
+        b.mesh.position.copy(giftCurve.getPointAt(u));
+        const vis = smoothstep(Math.min(u / 0.08, (1 - u) / 0.08));
+        b.mesh.scale.setScalar(vis);
       }
 
-      // Hover Gift Tray floats smoothly right beside/ahead of Tecito (+3.2 offset, slightly lagging for organic feel!)
-      const trayX = getGlideX(t - 0.025) + 3.45;
-      const trayY = yFloor + 0.08 + Math.sin(t * TAU * 3 - 0.9) * 0.08;
-      hoverTray.group.position.set(trayX, trayY, 0.05);
-      hoverTray.group.rotation.z = -velX * 0.09;
-      hoverTray.group.rotation.y = Math.sin(t * TAU * 2) * 0.14;
-      hoverTray.thrust.material.opacity = 0.45 + 0.28 * Math.sin(t * TAU * 6);
-
-      // Trailing light dust orbs following the hover tray path smoothly!
-      for (let i = 0; i < trailOrbs.length; i++) {
-        const lagT = t - 0.025 - (i + 1) * 0.012;
-        const ox = getGlideX(lagT) + 2.8 - i * 0.12;
-        const oy = yFloor + 0.36 + Math.sin(lagT * TAU * 5 + i) * 0.14;
-        trailOrbs[i].position.set(ox, oy, -0.05);
-        const fade = (1 - i / trailOrbs.length) * (0.35 + speedAbs * 0.65);
-        trailOrbs[i].material.opacity = fade;
-        trailOrbs[i].scale.setScalar(0.55 + fade * 0.75);
+      for (let i = 0; i < floatingGifts.length; i++) {
+        const fg = floatingGifts[i];
+        const u = (t + fg.offset) % 1;
+        const pt = giftCurve.getPointAt(u);
+        fg.mesh.position.set(pt.x, pt.y + Math.sin(u * TAU * 2 + i) * 0.06, pt.z);
+        // Gentle calm float tilt (zero wild spinning!)
+        fg.mesh.rotation.y = Math.sin(u * TAU + i) * 0.35;
+        fg.mesh.rotation.z = Math.cos(u * TAU * 2 + i) * 0.07;
+        const vis = smoothstep(Math.min(u / 0.08, (1 - u) / 0.08));
+        fg.mesh.scale.setScalar(0.92 * vis);
       }
 
-      // Facial expressions: joyful happy glide -> adorable wink during wave!
-      const isWink = t >= 0.57 && t <= 0.70;
-      const blink = isWink ? 0 : windowPulse(t, 0.18, 0.22) + windowPulse(t, 0.85, 0.89);
+      // Smooth continuous blend weights (no hard if/else jumps anywhere!)
+      // 0.00 -> 0.28: Holding gift warmly facing 3/4 right toward tree
+      // 0.28 -> 0.44: Gently lifts & releases gift toward ribbon
+      // 0.44 -> 0.84: Turns smoothly to camera, winks & waves calmly with right hand!
+      // 0.84 -> 1.00: Smoothly returns hands to cradling pose as fresh gift fades in!
+      const offerBlend = windowPulse(t, 0.16, 0.46);
+      const waveBlend = smoothstep(clamp((t - 0.40) / 0.14, 0, 1)) * (1 - smoothstep(clamp((t - 0.78) / 0.16, 0, 1)));
+      const holdGiftVis = 1 - smoothstep(clamp((t - 0.32) / 0.10, 0, 1)) + smoothstep(clamp((t - 0.86) / 0.12, 0, 1));
+
+      // Gentle grounded breathing + tiny joyful step forward & back (smooth, natural!)
+      const stepFactor = easeInOutSine(windowPulse(t, 0.0, 0.96));
+      const posX = -5.6 + stepFactor * 1.1;
+      const walkPhase = t * TAU * 2;
+      const stride = Math.sin(walkPhase) * Math.sin(Math.PI * clamp(t / 0.96, 0, 1)) * 0.22;
+      const breath = Math.sin(t * TAU * 2);
+
+      tecito.root.position.set(posX, yFloor, 0.28);
+      tecito.root.rotation.y = lerp(0.42, 0.06, waveBlend);
+
+      const isWink = t >= 0.54 && t <= 0.70;
+      const blink = isWink ? 0 : windowPulse(t, 0.18, 0.22) + windowPulse(t, 0.88, 0.92);
       tecito.setFace({
         mode: isWink ? 'wink' : 'happy',
-        lookX: lerp(clamp(velX * 0.4, -0.3, 0.35), 0, waveWindow),
-        lookY: windowPulse(t, 0.38, 0.54) * 0.22,
+        lookX: lerp(0.28, 0.0, waveBlend),
+        lookY: offerBlend * 0.16,
         blink,
-        scanPhase: t * 2.5,
+        scanPhase: t * 2,
       });
 
-      // Fluid hovering leg tuck & banking spine roll (zero clunky walking wobble!)
-      const legFloat = Math.sin(t * TAU * 3) * 0.12;
       tecito.setLowerBodyPose({
-        leftHipX: -0.18 - speedAbs * 0.16 + legFloat,
-        leftKneeX: 0.24 + speedAbs * 0.22,
-        rightHipX: -0.10 - speedAbs * 0.12 - legFloat,
-        rightKneeX: 0.18 + speedAbs * 0.18,
-        pelvisY: 1.05,
-        pelvisRoll: -velX * 0.10,
-        squashY: 1.0 + Math.cos(t * TAU * 3) * 0.022,
-        spinePitch: 0.06 + speedAbs * 0.10,
-        spineRoll: -velX * 0.08 + Math.sin(t * TAU * 2) * 0.03,
-        headPitch: -0.05 - speedAbs * 0.06,
-        headRoll: velX * 0.08 + Math.sin(t * TAU * 2) * 0.05,
-        hatBounce: Math.cos(t * TAU * 3) * 0.35,
-        hatLagX: -velX * 0.85,
+        leftHipX: stride,
+        leftKneeX: Math.max(0, -stride) * 0.45,
+        rightHipX: -stride,
+        rightKneeX: Math.max(0, stride) * 0.45,
+        pelvisY: 1.05 + breath * 0.018,
+        squashY: 1.0 + breath * 0.015,
+        spinePitch: lerp(0.05 + offerBlend * 0.06, -0.02, waveBlend),
+        spineRoll: Math.sin(t * TAU) * 0.035,
+        headPitch: breath * 0.03 + offerBlend * 0.04,
+        headRoll: Math.sin(t * TAU * 2) * 0.055,
+        hatBounce: breath * 0.18 + offerBlend * 0.15,
+        hatLagX: -Math.cos(t * TAU) * 0.14,
       });
 
-      // Fluid IK Arm Choreography:
-      // 0.00 -> 0.38: Guiding hover tray gracefully with forward right arm + buoyant left balance arm
-      // 0.38 -> 0.54: Both arms sweep gracefully upward-forward launching the hero gift in a smooth arc to tree!
-      // 0.54 -> 0.74: Joyful expressive right-hand wave + cute tucked left hand
-      // 0.74 -> 1.00: Graceful return glide arms!
-      const deliverPulse = windowPulse(t, 0.37, 0.54);
-      if (waveWindow > 0.05) {
-        const wu = (t - 0.54) / 0.19;
-        const wX = 1.02 + Math.sin(wu * TAU * 2.5) * 0.22 * waveWindow;
-        const wY = lerp(0.50, 1.12, waveWindow) + Math.cos(wu * TAU * 2.5) * 0.10 * waveWindow;
-        tecito.setArmTarget(
-          'left',
-          new THREE.Vector3(-0.76, 0.34 + Math.sin(t * TAU * 3) * 0.08, 0.32),
-          new THREE.Vector3(-0.75, 0.1, -0.55),
-          0.22,
-          0.2
-        );
-        tecito.setArmTarget(
-          'right',
-          new THREE.Vector3(wX, wY, 0.44),
-          new THREE.Vector3(0.75, -0.45, -0.45),
-          0.08,
-          -0.25
-        );
-      } else {
-        const swing = Math.sin(t * TAU * 3) * 0.10;
-        const rX = lerp(0.84, 0.96, deliverPulse);
-        const rY = 0.44 + swing + deliverPulse * 0.52;
-        const rZ = 0.56 + deliverPulse * 0.24;
-        const lX = -0.78 + deliverPulse * 0.22;
-        const lY = 0.32 - swing + deliverPulse * 0.38;
-        tecito.setArmTarget('left', new THREE.Vector3(lX, lY, 0.34 + deliverPulse * 0.28), new THREE.Vector3(-0.75, 0.1, -0.55), 0.25, 0.2);
-        tecito.setArmTarget('right', new THREE.Vector3(rX, rY, rZ), new THREE.Vector3(0.75, -0.15, -0.55), lerp(0.35, 0.1, deliverPulse), -0.2);
-      }
+      // Continuous blended IK Arm Targets (zero teleports!)
+      // Hold pose: both hands cradling gift cleanly at chest
+      const holdL = new THREE.Vector3(-0.34, 0.28 + offerBlend * 0.24, 0.66 + offerBlend * 0.16);
+      const holdR = new THREE.Vector3(0.34, 0.28 + offerBlend * 0.26, 0.66 + offerBlend * 0.16);
 
-      // Hero gift floats smoothly on top of hover tray -> arcs gracefully to tree -> shimmers -> loops back!
-      const trayTopPos = new THREE.Vector3(trayX, trayY + 0.90, 0.06);
-      const treeDropPos = new THREE.Vector3(23.5, yFloor, 0.24);
-      if (t < 0.38) {
-        heroGift.position.copy(trayTopPos);
-        heroGift.rotation.set(0, t * TAU * 0.5, 0);
-        heroGift.scale.setScalar(0.95);
-      } else if (t < 0.54) {
-        const u = easeInOutSine((t - 0.38) / 0.16);
-        heroGift.position.lerpVectors(trayTopPos, treeDropPos, u);
-        heroGift.position.y += Math.sin(Math.PI * u) * 1.55;
-        heroGift.rotation.set(0, u * TAU, Math.sin(Math.PI * u) * 0.18);
-        heroGift.scale.setScalar(0.95);
-      } else if (t < 0.86) {
-        const landBounce = Math.sin(clamp((t - 0.54) / 0.07, 0, 1) * Math.PI) * 0.12;
-        const fadeOut = t > 0.78 ? 1 - smoothstep((t - 0.78) / 0.08) : 1;
-        heroGift.position.set(treeDropPos.x, treeDropPos.y + landBounce, treeDropPos.z);
-        heroGift.rotation.set(0, 0.24, 0);
-        heroGift.scale.setScalar(0.95 * fadeOut);
-      } else {
-        const fadeIn = smoothstep((t - 0.86) / 0.10);
-        heroGift.position.copy(trayTopPos);
-        heroGift.rotation.set(0, t * TAU * 0.5, 0);
-        heroGift.scale.setScalar(0.95 * fadeIn);
-      }
+      // Wave pose: left hand relaxed warmly at side, right hand gently waving side-to-side!
+      const relaxL = new THREE.Vector3(-0.76, 0.24 + breath * 0.05, 0.24);
+      const waveSwing = Math.sin(t * TAU * 3.5);
+      const waveR = new THREE.Vector3(
+        0.96 + waveSwing * 0.16,
+        0.98 + Math.cos(t * TAU * 3.5) * 0.05,
+        0.38
+      );
 
-      // Tree lights shimmer warmly on gift arrival!
-      const treeBoost = 0.78 + 0.22 * windowPulse(t, 0.50, 0.82);
+      vLeft.lerpVectors(holdL, relaxL, waveBlend);
+      vRight.lerpVectors(holdR, waveR, waveBlend);
+      vPoleL.set(-0.75, 0.10, -0.55);
+      vPoleR.set(0.75, lerp(0.10, -0.45, waveBlend), -0.50);
+
+      tecito.setArmTarget('left', vLeft, vPoleL, lerp(0.45, 0.22, waveBlend), 0.25);
+      tecito.setArmTarget('right', vRight, vPoleR, lerp(0.45, 0.08, waveBlend), -0.25);
+
+      // Position held gift cleanly in Tecito's hands while visible
+      tecito.root.updateMatrixWorld(true);
+      const localGift = new THREE.Vector3(0, 1.18 + offerBlend * 0.28, 0.72 + offerBlend * 0.18);
+      heldGift.position.copy(localGift.applyMatrix4(tecito.root.matrixWorld));
+      heldGift.rotation.set(0, tecito.root.rotation.y, 0);
+      heldGift.scale.setScalar(0.92 * clamp(holdGiftVis, 0, 1));
+
+      // Tree glows warmly every time a gift arrives (3 smooth soft pulses across loop!)
+      const arriveCycle = (t * 3) % 1;
+      const treeBoost = 0.80 + 0.20 * windowPulse(arriveCycle, 0.80, 1.0);
       tree.updateLights(t, treeBoost);
-      sparks.update(new THREE.Vector3(23.5, yFloor + 0.45, 0.35), clamp((t - 0.52) / 0.24, 0, 1));
+      sparks.update(new THREE.Vector3(24.0, yFloor + 0.45, 0.35), clamp((t - 0.45) / 0.26, 0, 1));
     },
   };
 }
 
 /**
- * PROPOSAL 2: Arquitecto Código, IA & Odoo 19 — Ultra-Fluid Hovering Motion Design!
- * Tecito glides smoothly along a figure-S floating path, conducting his holographic Odoo 19 terminal
- * and sleek glassmorphic Odoo cards along emerald-cyan fiber splines into the Crystal Tech Tree!
+ * PROPOSAL 2: Código, IA & Odoo 19 Navidad — Grounded, Sleek, Executive Motion Design!
+ * Zero hovering/dangling legs, zero flailing arms, zero spaghetti curves:
+ * Tecito stands stably beside his grounded Odoo 19 terminal typing gently & rhythmically,
+ * sleek glassmorphic cards (Odoo 19, IA Agents, CRM·ERP) glide calmly on a refined horizontal
+ * emerald-cyan circuit highway straight into the Crystal Tech Tree, and Tecito turns warmly
+ * with sparkling star eyes to give a calm proud wave when deploy completes!
  */
 function buildProposal2(scene) {
   const yFloor = -1.52;
@@ -384,87 +390,89 @@ function buildProposal2(scene) {
   scene.add(createWinterLandscape(0xe3f0ea, false));
 
   const snow = createSnowSystem({
-    count: 58,
+    count: 54,
     xRange: [-22, 31],
     yRange: [-1.45, 2.75],
     color: 0x86efac,
-    size: 0.068,
+    size: 0.065,
     isHexCrystal: true,
   });
   scene.add(snow.group);
 
-  // Tecito hovering gracefully with emerald jet-ring
-  const tecito = new TecitoRig({ enableScarf: false, enableHoverGlow: true, scale: 0.88 });
+  // Grounded, poised Tecito (NO floating/dangling legs!)
+  const tecito = new TecitoRig({ enableScarf: false, enableHoverGlow: false, scale: 0.88 });
+  tecito.root.position.set(-6.0, yFloor, 0.26);
   scene.add(tecito.root);
 
-  // Floating holographic Odoo 19 terminal gliding smoothly in concert with Tecito!
+  // Rock-steady Grounded Odoo 19 Holographic Workstation right next to Tecito!
   const holo = createOdooHolostation();
+  holo.group.position.set(-1.5, yFloor, 0.24);
   holo.group.scale.setScalar(1.06);
   scene.add(holo.group);
 
-  // Sleek Emerald & Ice-Cyan dual-helix data curves flowing right into the Crystal Tree!
+  // Ultra-clean Sleek Horizontal Data Highway (gentle calm ±0.24 wave — zero wild rollercoaster!)
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(1.5, -0.15, 0.30),
-    new THREE.Vector3(7.6, 0.92, 0.18),
-    new THREE.Vector3(14.0, -0.35, 0.10),
-    new THREE.Vector3(20.4, 0.80, -0.05),
-    new THREE.Vector3(25.2, 0.35, -0.18),
+    new THREE.Vector3(0.4, 0.16, 0.12),
+    new THREE.Vector3(6.8, 0.40, 0.10),
+    new THREE.Vector3(13.2, -0.04, 0.08),
+    new THREE.Vector3(19.6, 0.36, 0.02),
+    new THREE.Vector3(25.2, 0.20, -0.10),
   ]);
 
   const tube = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 84, 0.048, 8, false),
+    new THREE.TubeGeometry(curve, 84, 0.042, 8, false),
     new THREE.MeshStandardMaterial({
       color: 0x1ea338,
       emissive: new THREE.Color(0x65bb36),
-      emissiveIntensity: 0.76,
+      emissiveIntensity: 0.72,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.78,
     })
   );
   scene.add(tube);
 
   const curve2 = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(1.5, -0.42, 0.22),
-    new THREE.Vector3(7.8, -0.74, 0.06),
-    new THREE.Vector3(14.2, 0.86, -0.04),
-    new THREE.Vector3(20.6, -0.48, -0.12),
-    new THREE.Vector3(25.2, 0.65, -0.18),
+    new THREE.Vector3(0.4, -0.34, 0.08),
+    new THREE.Vector3(6.8, -0.14, 0.06),
+    new THREE.Vector3(13.2, -0.44, 0.04),
+    new THREE.Vector3(19.6, -0.12, -0.02),
+    new THREE.Vector3(25.2, -0.22, -0.10),
   ]);
   const tube2 = new THREE.Mesh(
-    new THREE.TubeGeometry(curve2, 84, 0.036, 8, false),
+    new THREE.TubeGeometry(curve2, 84, 0.032, 8, false),
     new THREE.MeshStandardMaterial({
       color: 0x0ea5e9,
       emissive: new THREE.Color(0x38bdf8),
-      emissiveIntensity: 0.68,
+      emissiveIntensity: 0.65,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.68,
     })
   );
   scene.add(tube2);
 
-  // Fast glowing data pulses zipping along both fibers
+  // Subtle glowing fiber pulses flowing steadily left -> right
   const packets = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 8; i++) {
     const useC1 = i % 2 === 0;
     const pkt = new THREE.Mesh(
-      new THREE.SphereGeometry(0.095, 10, 10),
+      new THREE.SphereGeometry(0.085, 10, 10),
       new THREE.MeshBasicMaterial({ color: useC1 ? 0x65bb36 : 0x38bdf8 })
     );
     scene.add(pkt);
-    packets.push({ mesh: pkt, curve: useC1 ? curve : curve2, offset: i * 0.1 });
+    packets.push({ mesh: pkt, curve: useC1 ? curve : curve2, offset: i * 0.125 });
   }
 
-  // Sleek Glassmorphic 3D Odoo Cards gliding cleanly facing viewer!
+  // 3 Razor-Sharp Glassmorphic Odoo Cards gliding smoothly & horizontally like a luxury keynote UI!
   const glassCards = [
-    { mesh: createGlassCardBadge('Odoo 19', 'ENTERPRISE', '#714b67'), offset: 0.02, curve: curve },
-    { mesh: createGlassCardBadge('IA Agents', 'AUTOMATION', '#65bb36'), offset: 0.35, curve: curve2 },
-    { mesh: createGlassCardBadge('CRM · ERP', 'CLOUD SYNC', '#017e84'), offset: 0.68, curve: curve },
+    { mesh: createGlassCardBadge('Odoo 19', 'ENTERPRISE', '#714b67'), offset: 0.00, curve: curve },
+    { mesh: createGlassCardBadge('IA Agents', 'AUTOMATION', '#65bb36'), offset: 0.333, curve: curve2 },
+    { mesh: createGlassCardBadge('CRM · ERP', 'CLOUD SYNC', '#017e84'), offset: 0.666, curve: curve },
   ];
   for (const gc of glassCards) {
     scene.add(gc.mesh);
   }
 
-  // Gorgeous Frosted Emerald Crystal Tech Tree on right!
+  // Frosted Emerald Crystal Tech Tree on right
   const crystalTree = createCrystalTechTree({ height: 3.72 });
   crystalTree.group.position.set(26.4, yFloor, -0.22);
   scene.add(crystalTree.group);
@@ -472,34 +480,21 @@ function buildProposal2(scene) {
   const treeSparks = createSparklePool(16, [0x65bb36, 0x38bdf8, 0xffffff]);
   scene.add(treeSparks.group);
 
+  const vLeft = new THREE.Vector3();
+  const vRight = new THREE.Vector3();
+  const vPoleR = new THREE.Vector3();
+
   return {
     update(t) {
       snow.update(t);
       holo.drawCodeScreen(t);
 
-      // Fluid continuous hovering sweep for Tecito (smooth figure-S, NEVER frozen!)
-      const sweepX = -5.6 + Math.sin(t * TAU) * 2.1;
-      const sweepY = yFloor + 0.16 + Math.sin(t * TAU * 2) * 0.11;
-      const velX = Math.cos(t * TAU) * 0.85;
-
-      const celebrate = windowRamp(t, 0.54, 0.64) * (1 - windowRamp(t, 0.84, 0.96));
-      tecito.root.position.set(sweepX, sweepY + celebrate * Math.abs(Math.sin(t * TAU * 6)) * 0.10, 0.24);
-      tecito.root.rotation.y = lerp(0.42 + velX * 0.12, 0.08, celebrate);
-
-      if (tecito.hoverRing) {
-        tecito.hoverRing.scale.setScalar(0.95 + Math.sin(t * TAU * 6) * 0.12);
-        tecito.hoverRing.material.opacity = 0.45 + 0.25 * Math.sin(t * TAU * 4);
+      // Subtle living hover on keyboard only
+      if (holo.kbGroup) {
+        holo.kbGroup.position.y = 0.88 + Math.sin(t * TAU * 2) * 0.015;
       }
 
-      // Holographic terminal orbits smoothly alongside Tecito with gentle float!
-      holo.group.position.set(
-        -0.4 + Math.sin(t * TAU - 0.5) * 0.75,
-        yFloor + Math.sin(t * TAU * 2 - 0.6) * 0.09,
-        0.34
-      );
-      holo.group.rotation.y = -0.14 + Math.sin(t * TAU) * 0.08;
-
-      // Data pulses & Glassmorphic cards flow smoothly into the Crystal Tree
+      // Steady smooth flow along the horizontal circuit highway
       for (const pk of packets) {
         const u = (t * 2 + pk.offset) % 1;
         pk.mesh.position.copy(pk.curve.getPointAt(u));
@@ -510,10 +505,9 @@ function buildProposal2(scene) {
       for (const gc of glassCards) {
         const u = (t + gc.offset) % 1;
         gc.mesh.position.copy(gc.curve.getPointAt(u));
-        gc.mesh.position.z += 0.40;
-        // Gentle floating tilt while remaining 100% readable facing camera!
-        gc.mesh.rotation.y = Math.sin(u * TAU * 1.5) * 0.12;
-        gc.mesh.rotation.z = Math.cos(u * TAU * 1.5) * 0.04;
+        gc.mesh.position.z += 0.42;
+        gc.mesh.rotation.y = Math.sin(u * TAU) * 0.07;
+        gc.mesh.rotation.z = 0;
         const fade = smoothstep(Math.min(u / 0.09, (1 - u) / 0.09));
         gc.mesh.scale.setScalar(1.04 * fade);
       }
@@ -522,61 +516,55 @@ function buildProposal2(scene) {
       crystalTree.update(t, deployGlow);
       treeSparks.update(new THREE.Vector3(26.4, 1.90, -0.10), clamp((t - 0.54) / 0.24, 0, 1));
 
-      // Expressive face & fluid orchestrating IK arms
-      const isStars = t > 0.58 && t < 0.84;
+      // Smooth continuous blend between focused typing (0.0 -> 0.52) and calm proud wave (0.56 -> 0.88)
+      const waveBlend = smoothstep(clamp((t - 0.52) / 0.12, 0, 1)) * (1 - smoothstep(clamp((t - 0.82) / 0.14, 0, 1)));
+      const breath = Math.sin(t * TAU * 2);
+
+      // Feet firmly grounded on the snow — calm, authoritative, zero awkward drifting!
+      tecito.root.position.set(-6.0, yFloor, 0.26);
+      tecito.root.rotation.y = lerp(0.46, 0.08, waveBlend);
+
+      const isStars = t > 0.57 && t < 0.84;
       tecito.setFace({
         mode: isStars ? 'stars' : 'focus',
-        lookX: isStars ? 0 : 0.28,
-        lookY: isStars ? 0.10 : 0.02,
-        blink: windowPulse(t, 0.26, 0.30),
+        lookX: lerp(0.28, 0.0, waveBlend),
+        lookY: lerp(-0.08, 0.06, waveBlend),
+        blink: isStars ? 0 : windowPulse(t, 0.24, 0.28),
         scanPhase: t * 3,
       });
 
-      const legWave = Math.sin(t * TAU * 2) * 0.12;
       tecito.setLowerBodyPose({
-        leftHipX: -0.18 + legWave,
-        leftKneeX: 0.26,
-        rightHipX: -0.12 - legWave,
-        rightKneeX: 0.20,
-        pelvisY: 1.05,
-        pelvisRoll: -velX * 0.08,
-        squashY: 1.0 + Math.cos(t * TAU * 2) * 0.02,
-        spinePitch: lerp(0.08, -0.04, celebrate),
-        spineRoll: -velX * 0.06,
-        headRoll: Math.sin(t * TAU * 2) * 0.055,
-        hatBounce: Math.cos(t * TAU * 2) * 0.28 + celebrate * 0.35,
-        hatLagX: -velX * 0.55,
+        pelvisY: 1.05 + breath * 0.015,
+        squashY: 1.0 + breath * 0.012,
+        spinePitch: lerp(0.08, -0.02, waveBlend),
+        spineRoll: Math.sin(t * TAU) * 0.028,
+        headPitch: lerp(-0.06 + Math.sin(t * TAU * 4) * 0.03, 0.03, waveBlend),
+        headYaw: lerp(0.14, 0.0, waveBlend),
+        headRoll: Math.sin(t * TAU * 2) * 0.04,
+        hatBounce: breath * 0.14 + waveBlend * 0.16,
       });
 
-      // Fluid conducting gestures (guiding code streams -> wide joyful celebrate!)
-      const condL = new THREE.Vector3(
-        -0.72 + Math.sin(t * TAU * 2) * 0.16,
-        0.42 + Math.cos(t * TAU * 2) * 0.18,
-        0.54
-      );
-      const condR = new THREE.Vector3(
-        0.92 + Math.cos(t * TAU * 3) * 0.18,
-        0.56 + Math.sin(t * TAU * 3) * 0.22,
-        0.58
+      // Tiny, realistic cute typing taps vs calm friendly right-hand wave!
+      const tapL = Math.max(0, Math.sin(t * TAU * 8)) * 0.06;
+      const tapR = Math.max(0, Math.cos(t * TAU * 8)) * 0.06;
+
+      const typeL = new THREE.Vector3(-0.28, 0.24 + tapL, 0.68);
+      const typeR = new THREE.Vector3(0.36, 0.24 + tapR, 0.68);
+
+      const relaxL = new THREE.Vector3(-0.76, 0.24 + breath * 0.04, 0.24);
+      const waveSwing = Math.sin(t * TAU * 3.5);
+      const waveR = new THREE.Vector3(
+        0.96 + waveSwing * 0.15,
+        0.98 + Math.cos(t * TAU * 3.5) * 0.05,
+        0.38
       );
 
-      const cheerL = new THREE.Vector3(-1.12, 1.04 + Math.sin(t * TAU * 6) * 0.08, 0.42);
-      const cheerR = new THREE.Vector3(1.12, 1.08 + Math.cos(t * TAU * 6) * 0.08, 0.42);
+      vLeft.lerpVectors(typeL, relaxL, waveBlend);
+      vRight.lerpVectors(typeR, waveR, waveBlend);
+      vPoleR.set(0.75, lerp(0.15, -0.45, waveBlend), -0.52);
 
-      tecito.setArmTarget(
-        'left',
-        condL.lerp(cheerL, celebrate),
-        new THREE.Vector3(-0.78, 0.15 - celebrate * 0.55, -0.55),
-        lerp(0.28, 0.12, celebrate),
-        0.2
-      );
-      tecito.setArmTarget(
-        'right',
-        condR.lerp(cheerR, celebrate),
-        new THREE.Vector3(0.78, 0.15 - celebrate * 0.55, -0.55),
-        lerp(0.22, 0.12, celebrate),
-        -0.2
-      );
+      tecito.setArmTarget('left', vLeft, new THREE.Vector3(-0.75, 0.15, -0.55), lerp(0.38, 0.22, waveBlend), 0.2);
+      tecito.setArmTarget('right', vRight, vPoleR, lerp(0.38, 0.08, waveBlend), -0.2);
     },
   };
 }

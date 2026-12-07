@@ -1046,9 +1046,55 @@ export function createOdooHolostation() {
   display.position.z = 0.052;
   monitor.add(display);
 
+  // Sleek grounded obsidian stand neck + oval base
+  const standNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.72, 16), bezelMat);
+  standNeck.position.set(0, 0.42, 0.14);
+  group.add(standNeck);
+
+  const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.08, 24), bezelMat);
+  standBase.scale.set(1.25, 1.0, 0.72);
+  standBase.position.set(0, 0.04, 0.18);
+  standBase.castShadow = true;
+  group.add(standBase);
+
+  const baseRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.60, 0.018, 8, 28),
+    new THREE.MeshBasicMaterial({ color: 0x65bb36, transparent: true, opacity: 0.75 })
+  );
+  baseRing.rotation.x = Math.PI / 2;
+  baseRing.scale.set(1.25, 0.72, 1.0);
+  baseRing.position.set(0, 0.085, 0.18);
+  group.add(baseRing);
+
+  // Slim translucent holographic keyboard bar right in front of monitor for Tecito's hands
+  const kbGroup = new THREE.Group();
+  kbGroup.position.set(-0.36, 0.88, 0.74);
+  kbGroup.rotation.x = 0.24;
+  kbGroup.rotation.y = -0.14;
+  const kbDeck = new THREE.Mesh(
+    new THREE.BoxGeometry(1.38, 0.06, 0.44),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x13241c,
+      roughness: 0.2,
+      metalness: 0.3,
+      transparent: true,
+      opacity: 0.90,
+    })
+  );
+  kbGroup.add(kbDeck);
+  const keyMat = new THREE.MeshBasicMaterial({ color: 0x65bb36 });
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 6; c++) {
+      const k = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.12), keyMat);
+      k.position.set(-0.48 + c * 0.19, 0.04, -0.09 + r * 0.18);
+      kbGroup.add(k);
+    }
+  }
+  group.add(kbGroup);
+
   group.add(monitor);
 
-  return { group, monitor, drawCodeScreen };
+  return { group, monitor, kbGroup, drawCodeScreen };
 }
 
 export function createSnowSystem({
